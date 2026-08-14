@@ -1,0 +1,21 @@
+{
+  "dart.lineLength": 80,
+  "editor.formatOnSave": true,
+  "editor.rulers": [80],
+  "[dart]": {
+    "editor.defaultFormatter": "Dart-Code.dart-code",
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true,
+    "editor.codeActionsOnSave": { "source.fixAll": "explicit" }
+  },
+  "files.exclude": {
+    "**/.dart_tool": true,
+    "**/build": true,
+    "**/_to_delete": true
+  },
+  "search.exclude": {
+    "docs/**": true,
+    "build/**": true
+  },
+  "files.associations": { "CNAME": "plaintext" }
+}

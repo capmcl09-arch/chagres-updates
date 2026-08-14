@@ -16,12 +16,30 @@ deploy.sh               builds and stages into docs/
 docs/                   the built site — this is what GitHub Pages serves
 ```
 
-## First run
+## Opening it in VS Code
 
 ```sh
-flutter pub get
-flutter run -d chrome     # live preview with hot reload
+cd ~/Desktop/updates_chagres_flutter
+code .
+./setup.sh
 ```
+
+`setup.sh` fetches packages, analyzes, runs the tests, and builds into `docs/`.
+It then prints the GitHub/DNS steps that need your login.
+
+Once that has run, VS Code is wired up:
+
+- **F5** → "Timeline — Chrome (hot reload)". Edit `timeline_data.dart`, save,
+  and the page updates without a reload.
+- The run-configuration dropdown also has a **release build** (what actually
+  ships) and a **phone-sized window** for checking the mobile layout.
+- **Cmd+Shift+B** → builds into `docs/`.
+- **Cmd+Shift+P → Run Test Task** → `flutter analyze`.
+- There is also a "build, commit and push" task that prompts for a commit
+  message and does all three.
+
+If VS Code prompts to install the recommended extensions, say yes — they are
+just Dart and Flutter.
 
 ## Adding a new entry
 
@@ -101,7 +119,11 @@ The column is created by padding the slivers instead.
 - `Breaks.seasonTopGap` must stay larger than `Breaks.barHeight`. `SliverPadding`
   does not forward `maxScrollObstructionExtent`, so `ensureVisible` does not
   compensate for the pinned bar on its own.
-- Fonts (Lato, Playfair Display) load from Google Fonts at runtime, same as the
-  main site. The page falls back to system fonts if that ever fails.
+- Only the display face (Playfair Display) comes from Google Fonts, exactly as
+  the main site does it; body text uses Flutter's bundled default. One font
+  request, and the page still reads correctly if it fails.
+- `test/widget_test.dart` checks that the page renders, that the language
+  toggle works, and that all 27 entries still have both languages filled in.
+  Worth running after a content edit: `flutter test`.
 
 Content source: `source/Source_Activities.docx`, prepared August 2026.

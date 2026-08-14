@@ -11,9 +11,6 @@ cp -r build/web docs
 # web/CNAME is copied into the build by Flutter; make sure it survived.
 test -f docs/CNAME || printf 'updates.chagresinitiative.org' > docs/CNAME
 
-# Stop GitHub Pages running the build output through Jekyll.
-touch docs/.nojekyll
-
 echo
 echo "Built into docs/. Now:"
 echo "  git add -A && git commit -m 'Update timeline' && git push"

@@ -137,9 +137,14 @@ class _ChagresUpdatesAppState extends State<ChagresUpdatesApp> {
           radius: const Radius.circular(8),
           thickness: WidgetStateProperty.all(8.0),
         ),
-        textTheme: GoogleFonts.latoTextTheme(
-          ThemeData(brightness: Brightness.dark).textTheme,
-        ).apply(bodyColor: Palette.text, displayColor: Palette.text),
+        // Body text uses Flutter's bundled default; only the display face is
+        // fetched from Google Fonts, exactly as the main site does. That
+        // keeps one font request instead of two, and the page still reads
+        // correctly if the fetch fails.
+        textTheme: ThemeData(brightness: Brightness.dark).textTheme.apply(
+          bodyColor: Palette.text,
+          displayColor: Palette.text,
+        ),
       ),
       home: TimelinePage(
         language: _language,
@@ -519,10 +524,10 @@ class _Masthead extends StatelessWidget {
             fit: BoxFit.contain,
           ),
           const SizedBox(height: 18),
-          Text(
+          const Text(
             'CHAGRES INITIATIVE',
             textAlign: TextAlign.center,
-            style: GoogleFonts.lato(
+            style: TextStyle(
               fontSize: 13,
               letterSpacing: 3.2,
               fontWeight: FontWeight.w700,
