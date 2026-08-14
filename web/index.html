@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Activity timeline of the Chagres Initiative — participatory research mapping with the Indigenous communities of Chagres National Park, Panama. University of Kansas.">
+  <!-- No viewport-fit=cover: Flutter web does not read env(safe-area-inset-*),
+       so opting into the unsafe area would put the pinned bar under the
+       status bar on an installed home-screen instance. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Chagres Timeline">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/Icon-192.png"/>
+
+  <!-- Social preview -->
+  <meta property="og:title" content="Activity Timeline · Chagres Initiative">
+  <meta property="og:description" content="Participatory research mapping with the Indigenous communities of Chagres National Park, Panama.">
+  <meta property="og:url" content="https://updates.chagresinitiative.org/">
+  <meta property="og:type" content="website">
+
+  <title>Activity Timeline · Chagres Initiative</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    body {
+      background-color: #0C1328;
+      margin: 0;
+      touch-action: manipulation;
+    }
+    /* Shown until the Flutter engine paints its first frame. */
+    #boot {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0C1328;
+      color: #E0B660;
+      font-family: Georgia, 'Times New Roman', serif;
+      letter-spacing: 0.24em;
+      font-size: 13px;
+      text-transform: uppercase;
+      transition: opacity .4s ease;
+    }
+  </style>
+</head>
+<body>
+  <div id="boot">Chagres Initiative</div>
+
+  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // Fade the placeholder out once Flutter has taken over the page.
+    window.addEventListener('flutter-first-frame', function () {
+      var boot = document.getElementById('boot');
+      if (!boot) { return; }
+      boot.style.opacity = '0';
+      setTimeout(function () { boot.remove(); }, 450);
+    });
+  </script>
+</body>
+</html>

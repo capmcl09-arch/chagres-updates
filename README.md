@@ -1,88 +1,107 @@
 # Chagres Initiative — Activity Timeline
 
-The standalone page served at **https://updates.chagresinitiative.org**, linked from
-the "Activity Timeline" button on the main site (chagresinitiative.org).
+The standalone Flutter web app served at **https://updates.chagresinitiative.org**,
+linked from the "View the Activity Timeline" button on the main site.
 
-Plain HTML/CSS/JS — no build step, no framework, no npm. Open `index.html` in a
-browser to preview it exactly as it will appear live.
+Separate repo from the main site because GitHub Pages allows only one custom
+domain per repository — chagresinitiative.org already owns the CNAME there.
 
 ```
-index.html   layout, styling, and the render script
-data.js      ALL the content — this is the only file you normally edit
-images/      palms.jpg (side margins), seal.png (header), favicon.png
-CNAME        tells GitHub Pages this repo answers on updates.chagresinitiative.org
-.nojekyll    stops GitHub from running the files through Jekyll
+lib/main.dart           layout, theme, responsive behaviour
+lib/timeline_data.dart  ALL the content — this is the only file you normally edit
+assets/images/          palms.jpg (side margins), seal.png (masthead)
+web/CNAME               tells GitHub Pages to answer on updates.chagresinitiative.org
+web/index.html          page shell, meta tags, the "Chagres Initiative" boot text
+deploy.sh               builds and stages into docs/
+docs/                   the built site — this is what GitHub Pages serves
+```
+
+## First run
+
+```sh
+flutter pub get
+flutter run -d chrome     # live preview with hot reload
 ```
 
 ## Adding a new entry
 
-Open `data.js`. Find the season you want (`id: "2026"`), and copy an existing
-block to the **top** of that season's `entries` array — entries run newest first.
+Open `lib/timeline_data.dart`. Copy an existing `TimelineEntry` block to the
+**top** of the season's `entries` list — entries run newest first.
 
-```js
-{
-  date:  { en: "September 3, 2026", es: "3 de septiembre de 2026" },
-  title: { en: "English headline",  es: "Titular en español" },
-  inst:  { en: "Institution; Institution", es: "Institución; Institución" },
-  people:{ en: "Participants",      es: "Participantes" },
-  points: [
-    { en: "First detail bullet",  es: "Primer punto de detalle" },
-    { en: "Second detail bullet", es: "Segundo punto de detalle" }
-  ]
-},
+```dart
+TimelineEntry(
+  date: Bi('September 3, 2026', '3 de septiembre de 2026'),
+  title: Bi('English headline', 'Titular en español'),
+  institutions: Bi('Institution; Institution', 'Institución; Institución'),
+  participants: Bi('Participants', 'Participantes'),
+  points: <Bi>[
+    Bi('First detail bullet', 'Primer punto de detalle'),
+    Bi('Second detail bullet', 'Segundo punto de detalle'),
+  ],
+),
 ```
 
-Rules of thumb:
+- `Bi(english, spanish)` — every string needs both. The toggle swaps them.
+- `institutions` and `participants` are optional; delete the whole line if an
+  entry has neither.
+- `points` may be omitted entirely, or `points: <Bi>[]`.
+- Apostrophes inside a string must be escaped: `'the community\'s map'`.
+- Watch the commas — every entry ends with `),`.
 
-- Every text field needs both `en` and `es`. The language toggle swaps between them.
-- `inst` and `people` are optional — delete the whole line if an entry has neither.
-- `points` can be an empty array: `points: []`.
-- Watch the commas. Every entry ends with `},` except the last one in the array.
-- Curly quotes (`“ ”`) are fine. A straight apostrophe inside a double-quoted
-  string is fine too. If you need a double quote inside the text, write `\"`.
+Adding a whole season: copy a `TimelineSeason(...)` block to the top of
+`kTimeline`. The jump bar builds itself from whatever seasons exist.
 
-Adding a whole new season: copy an entire season object (from `{ id: ...` to its
-closing `}`) and put it at the top of `TIMELINE`. The jump-nav links build
-themselves from whatever seasons exist.
-
-To sanity-check your edit before pushing, open `index.html` in a browser. If the
-page comes up blank, there's a syntax error in `data.js` — the browser console
-(Cmd+Option+J in Chrome) will name the line.
+Check your edit with `flutter analyze` before building — it will name the line
+if a comma or quote is off.
 
 ## Deploying
 
-GitHub Pages serves the repo root of the `main` branch. Push and it's live in
-about a minute:
-
 ```sh
-git add -A
-git commit -m "Add September 3 entry"
-git push
+./deploy.sh
+git add -A && git commit -m "Add September 3 entry" && git push
 ```
 
-## One-time setup (already done, recorded here for reference)
+`deploy.sh` runs `flutter build web --release` and copies the output into
+`docs/`, which is what GitHub Pages serves. Live about a minute after the push.
+
+## One-time setup
 
 1. **Repo** — `capmcl09-arch/chagres-updates`, public.
-2. **Pages** — Settings → Pages → Source: *Deploy from a branch*, Branch: `main`, folder: `/ (root)`.
-3. **Custom domain** — Settings → Pages → Custom domain: `updates.chagresinitiative.org`, then check *Enforce HTTPS* once the certificate is issued.
-4. **DNS** — at the registrar holding chagresinitiative.org, add:
+2. **Pages** — Settings → Pages → Source: *Deploy from a branch*, Branch `main`, folder **`/docs`**.
+3. **Custom domain** — Settings → Pages → `updates.chagresinitiative.org`, then tick *Enforce HTTPS* once the certificate issues.
+4. **DNS** — at the registrar holding chagresinitiative.org:
 
    | Type  | Name      | Value                      |
    |-------|-----------|----------------------------|
    | CNAME | `updates` | `capmcl09-arch.github.io.` |
 
-   The apex record for chagresinitiative.org stays exactly as it is — this only
-   adds the `updates` subdomain. Propagation is usually minutes, occasionally
-   up to an hour, and GitHub's HTTPS certificate is issued after that.
+   The apex record for chagresinitiative.org is untouched — this only adds the
+   `updates` subdomain.
 
-## Notes
+## How it responds to screen size
 
-- Language preference is remembered in the browser (`localStorage`), and first-time
-  visitors with a Spanish-language browser land on Spanish automatically.
-- The palm side margins hide below 900px so phones get a clean single column.
-- Printing (or Save as PDF) expands every entry automatically and switches to a
-  light, ink-friendly layout.
-- Fonts are Playfair Display + Source Sans 3, loaded from Google Fonts. If that
-  ever fails the page falls back to Georgia and the system sans — nothing breaks.
+One layout, three thresholds, all in the `Breaks` class in `main.dart`:
 
-Content source: `Source_Activities.docx`, prepared August 2026.
+- **Reading column** is capped at 940px and centred at any width.
+- **Palm margins** appear at ≥1180px, sized `min(10% of width, free space − 24px)`
+  and clamped to 90–200px, so they can never crowd the text. Below 1180px they
+  are simply not built.
+- **Phone layout** below 700px: smaller headings, tighter padding, and the
+  masthead buttons wrap instead of sitting in a row.
+
+The scroll view deliberately fills the whole window rather than just the
+reading column — otherwise the mouse wheel would do nothing over the margins.
+The column is created by padding the slivers instead.
+
+## Notes for future edits
+
+- Entry open/closed state lives in `_openEntries` on `_TimelinePageState`, not
+  inside the cards. The list is lazy, so a card that scrolls out of view is
+  destroyed; keeping the state in the page is what makes it survive.
+- `Breaks.seasonTopGap` must stay larger than `Breaks.barHeight`. `SliverPadding`
+  does not forward `maxScrollObstructionExtent`, so `ensureVisible` does not
+  compensate for the pinned bar on its own.
+- Fonts (Lato, Playfair Display) load from Google Fonts at runtime, same as the
+  main site. The page falls back to system fonts if that ever fails.
+
+Content source: `source/Source_Activities.docx`, prepared August 2026.
