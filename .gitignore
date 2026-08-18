@@ -51,3 +51,8 @@ docs/assets/assets/documents/Edits_for_site.*
 
 # Scratch folder for files this workspace could not delete.
 _to_delete/
+
+# Local-only files (drafts, archives) that must not be pushed to the public repo.
+_local/
+*.docx
+*.zip

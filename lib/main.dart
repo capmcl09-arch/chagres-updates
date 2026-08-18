@@ -262,7 +262,7 @@ class _TimelinePageState extends State<TimelinePage> {
         return;
       }
       final BuildContext? target = _seasonKeys[id]?.currentContext;
-      if (target == null || !_scrollController.hasClients) {
+      if (target == null || !target.mounted || !_scrollController.hasClients) {
         return;
       }
       final double before = _scrollController.offset;
